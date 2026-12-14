@@ -86,7 +86,14 @@ body to Slack/DingTalk/Feishu-style endpoints; no secret is stored in the repo.
 - Respect `robots.txt` and the target's terms; this repo throttles to one request
   per run by design.
 
-## Before publishing
+## License
 
-Add a `LICENSE`, and replace the placeholder URL. Never commit real target URLs
-that you do not have permission to scrape.
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+You may read, run, study and modify this code for any noncommercial purpose.
+
+**Commercial use** — deploying it inside a company's production system, shipping it
+as part of paid delivery, or reselling it — requires a separate written license.
+To discuss commercial licensing, open an issue here or reach the maintainer through
+https://github.com/dauvex.
+
+Copyright (c) 2026 Dauvex. All rights not expressly granted are reserved.
