@@ -1,0 +1,5 @@
+GitHub description (<=120 chars):
+Incremental scraper that survives month three: retry, dedupe by fingerprint, run logs, 4 alert rules.
+
+Topics (comma separated):
+web-scraping python data-pipeline deduplication retry observability sqlite

@@ -1,0 +1,5 @@
+# Reference run: no third-party dependencies (Python 3.11+).
+# Production options:
+# httpx>=0.27        # replace urllib fetcher
+# tenacity>=8.2      # replace the hand-rolled retry
+# selectolax>=0.3    # faster HTML parsing for large pages
