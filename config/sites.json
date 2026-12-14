@@ -1,0 +1,26 @@
+{
+  "db": "build/scraper.db",
+  "user_agent": "data-pipeline-demo/1.0 (+https://github.com/dauvex)",
+  "alerts": {
+    "error_rate_limit": 0.2,
+    "price_drop_pct": 15,
+    "no_rows_min_fetched": 2
+  },
+  "sites": [
+    {
+      "name": "demo",
+      "fixture": "fixtures/sample.html",
+      "table_id": "prices",
+      "field_map": { "title": "name", "price": "price", "availability": "availability" },
+      "requests_per_second": 1
+    },
+    {
+      "name": "supplier",
+      "url": "https://example.com/supplier/prices",
+      "table_id": "prices",
+      "field_map": { "title": "product", "price": "unit_price" },
+      "requests_per_second": 0.5,
+      "timeout": 12
+    }
+  ]
+}

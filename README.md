@@ -29,7 +29,7 @@ source URL / fixture ─► fetch (retry, backoff, UA) ─► parse (HTML table)
 
 ## Stack
 
-- Python 3.11+, stdlib only (`urllib`, `html.parser`, `sqlite3`, `hashlib`, `unittest`)
+- Python 3.10+, stdlib only (`urllib`, `html.parser`, `sqlite3`, `hashlib`, `unittest`)
 - Production swap: `httpx` + `tenacity` for the fetcher, `selectolax`/`playwright`
   for JS-heavy pages — the interfaces in `scraper/fetch.py` and `scraper/parse.py`
   stay the same
@@ -38,16 +38,17 @@ source URL / fixture ─► fetch (retry, backoff, UA) ─► parse (HTML table)
 ## Quickstart
 
 ```bash
-python -m scraper.cli --source demo --fixture fixtures/sample.html
-python -m unittest discover -s tests -v
+python -m scraper.cli --site demo          # runs against fixtures/sample.html
+python -m scraper.cli --report --limit 5   # run history and price movements
+python -m unittest discover -s tests -v    # 52 tests, no network
 ```
 
-Second run prints `inserted=0 updated=5` — that is the idempotency proof.
+Second run prints `inserted=0 updated=5`, which is the idempotency proof.
 
 Expected output:
 
 ```
-run 2026-12-13T10-20-31  fetched=5 inserted=5 errors=0 status=ok
+run 2026-12-14T14-02-40-447  fetched=5 inserted=5 updated=0 errors=0 status=ok
 alerts: none
 ```
 
@@ -55,14 +56,20 @@ alerts: none
 
 | Path | Purpose |
 |---|---|
+| `config/sites.json` | each site's url or fixture, table id, field map, rate, alert thresholds |
+| `scraper/config.py` | settings loader and validation |
 | `scraper/fetch.py` | HTTP with retry on 429/5xx and exponential backoff |
-| `scraper/parse.py` | `html.parser`-based table extraction (no regex on HTML) |
+| `scraper/parse.py` | `html.parser`-based table extraction, field mapping, price parsing |
 | `scraper/dedupe.py` | normalise + sha256 fingerprint |
-| `scraper/store.py` | `items`, `runs`, `errors` tables and upserts |
-| `scraper/alert.py` | rule engine + console/webhook emitter |
-| `scraper/cli.py` | `--fixture` for tests, `--url` for live runs |
+| `scraper/store.py` | `items`, `runs`, `errors`, `price_history` tables and upserts |
+| `scraper/history.py` | recent runs, price movements, item snapshots |
+| `scraper/alert.py` | rule engine, four rules plus `price_drop`, console/webhook emitter |
+| `scraper/politeness.py` | token-bucket rate limiter and robots.txt parsing |
+| `scraper/report.py` | digest, Markdown and CSV rendering |
+| `scraper/cli.py` | `--site` for config runs, `--report` for the digest |
 | `fixtures/sample.html` | 5-row table used by the demo and tests |
 | `docs/runbook.md` | what to check when alerts fire |
+| `tests/` | 52 tests: config, fetcher, parser, store, alerts, politeness, reports |
 
 ## Alert rules
 
@@ -70,8 +77,11 @@ alerts: none
 |---|---|---|
 | `empty_result` | fetched = 0 | selector broke or page blocked |
 | `high_error_rate` | errors / fetched > 0.2 | partial outage, rate limiting |
-| `no_new_rows` | inserted = 0 while fetched > 0 and it is the first run of the day | silent regression |
+| `no_rows_touched` | inserted = 0 and updated = 0 after a non-trivial fetch | silent regression, field map drift |
 | `run_failed` | exception escaped the run | anything unexpected |
+| `price_drop` | a recorded change moves more than 15% | a supplier edit, or a parsing bug |
+
+Thresholds live in the `alerts` block of `config/sites.json`.
 
 Alerts print to stdout by default. Pass `--webhook https://...` to POST a JSON
 body to Slack/DingTalk/Feishu-style endpoints; no secret is stored in the repo.
